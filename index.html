@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Séquence de Synthèse de l'Antidote - HHL</title>
+    <style>
+        /* FUTURE-LAB THEME START - Variables */
+        :root {
+            --bg-0: #0a0e12;
+            --panel: #0f1620;
+            --panel-2: #121b27;
+            --paper: #e6edf3;
+            --ink-0: #e5f0ff;
+            --ink-1: #9db0c3;
+            --accent-1: #4dd0e1;
+            --accent-2: #b6ff7a;
+            --alert: #ff5b6b;
+            --warn: #ffcc66;
+            --grid: #1b2734;
+            --line: #203142;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* FUTURE-LAB THEME - Body avec grille HUD et grain */
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', 'SF UI Display', Roboto, sans-serif;
+            background: var(--bg-0);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--ink-0);
+            position: relative;
+            overflow: hidden;
+        }
+        /* Grille technique HUD */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 49px,
+                    var(--grid) 49px,
+                    var(--grid) 50px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 49px,
+                    var(--grid) 49px,
+                    var(--grid) 50px
+                );
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* Grain subtil */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.7;
+        }
+        /* FUTURE-LAB THEME - Conteneur principal */
+        .macos-window {
+            width: 100%;
+            max-width: 720px;
+            background: var(--panel);
+            border-radius: 14px;
+            box-shadow: 
+                0 40px 100px rgba(0, 0, 0, 0.9),
+                0 0 0 1px var(--line),
+                inset 0 1px 0 rgba(77, 208, 225, 0.08);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        /* Balayage HUD supérieur */
+        .macos-window::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--accent-1) 50%, 
+                transparent
+            );
+            animation: scanHUD 8s linear infinite;
+            opacity: 0.3;
+            z-index: 10;
+        }
+        @keyframes scanHUD {
+            0% { left: -100%; }
+            100% { left: 200%; }
+        }
+        /* FUTURE-LAB THEME - Header */
+        .titlebar {
+            background: linear-gradient(180deg, #131a24 0%, #0e1419 100%);
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+            box-shadow: inset 0 -1px 0 rgba(77, 208, 225, 0.06);
+        }
+        /* Piste lumineuse cyan supérieure */
+        .titlebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--accent-1) 20%, 
+                var(--accent-1) 80%, 
+                transparent
+            );
+            opacity: 0.25;
+        }
+        .traffic-lights {
+            position: absolute;
+            left: 20px;
+            display: flex;
+            gap: 6px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--grid);
+            border: 1px solid var(--line);
+            box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5);
+        }
+        .dot.red { 
+            background: radial-gradient(circle at 40% 40%, #ff6b6b, #cc4444);
+            box-shadow: 0 0 4px rgba(255, 107, 107, 0.3);
+        }
+        .dot.yellow { 
+            background: radial-gradient(circle at 40% 40%, #ffcc66, #cc9933);
+            box-shadow: 0 0 4px rgba(255, 204, 102, 0.3);
+        }
+        .dot.green { 
+            background: radial-gradient(circle at 40% 40%, #b6ff7a, #88cc55);
+            box-shadow: 0 0 4px rgba(182, 255, 122, 0.3);
+        }
+        .window-title h1 {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink-0);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-variant: small-caps;
+        }
+        .window-title p {
+            font-size: 9px;
+            color: var(--ink-1);
+            margin-top: 3px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        /* FUTURE-LAB THEME - Toolbar HUD */
+        .toolbar {
+            background: rgba(15, 22, 32, 0.95);
+            backdrop-filter: blur(10px);
+            height: 36px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--line);
+            gap: 14px;
+            box-shadow: inset 0 1px 0 rgba(77, 208, 225, 0.04);
+        }
+        .toolbar-sep {
+            width: 1px;
+            height: 16px;
+            background: linear-gradient(180deg, transparent, var(--line), transparent);
+        }
+        .toolbar-label {
+            font-size: 9px;
+            color: var(--ink-1);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+            opacity: 0.6;
+            font-family: ui-monospace, 'SF Mono', 'Consolas', monospace;
+        }
+        /* FUTURE-LAB THEME - Contenu principal */
+        .content {
+            background: linear-gradient(135deg, var(--panel) 0%, var(--panel-2) 100%);
+            min-height: 540px;
+            padding: 40px 32px;
+            position: relative;
+        }
+        /* Piste lumineuse verte horizontale */
+        .content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                var(--accent-2) 30%, 
+                var(--accent-2) 70%, 
+                transparent
+            );
+            opacity: 0.2;
+        }
+        .stamp {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            padding: 4px 10px;
+            border: 1px solid var(--alert);
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--alert);
+            pointer-events: none;
+            font-variant: small-caps;
+            opacity: 0.4;
+            font-family: ui-monospace, monospace;
+            transform: rotate(-3deg);
+        }
+        /* FUTURE-LAB THEME - Vues */
+        .view {
+            display: none;
+        }
+        .view.active {
+            display: block;
+            animation: viewSlide 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        @keyframes viewSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .view-header {
+            text-align: center;
+            margin-bottom: 36px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--line);
+            position: relative;
+        }
+        /* Indicateur de section */
+        .view-header::after {
+            content: 'SEC-A7';
+            position: absolute;
+            bottom: 6px;
+            right: 0;
+            font-size: 7px;
+            color: var(--ink-1);
+            letter-spacing: 0.1em;
+            font-variant: small-caps;
+            opacity: 0.3;
+            font-family: ui-monospace, monospace;
+        }
+        .view-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--ink-0);
+            margin-bottom: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-variant: small-caps;
+        }
+        .view-header p {
+            font-size: 12px;
+            color: var(--ink-1);
+            line-height: 1.7;
+            font-family: ui-monospace, 'SF Mono', 'Consolas', monospace;
+            letter-spacing: 0.02em;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--ink-1);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-variant: small-caps;
+        }
+        /* Grille des symboles côte à côte */
+        .symbols-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .symbol-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .symbol-field label {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .symbol-field input {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+        }
+        /* FUTURE-LAB THEME - Inputs HUD */
+        input[type="text"] {
+            width: 100%;
+            padding: 13px 16px;
+            font-size: 15px;
+            font-family: ui-monospace, 'SF Mono', 'Consolas', monospace;
+            border: 1px solid var(--line);
+            background: var(--panel-2);
+            color: var(--ink-0);
+            border-radius: 6px;
+            transition: all 180ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            box-shadow: 
+                inset 0 1px 3px rgba(0, 0, 0, 0.4),
+                0 0 0 0 var(--accent-1);
+        }
+        /* Input du matricule conserve le margin */
+        #input-matricule {
+            margin-bottom: 20px;
+        }
+        input[type="text"]::placeholder {
+            color: var(--ink-1);
+            opacity: 0.4;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-1);
+            box-shadow: 
+                0 0 0 2px var(--accent-1),
+                0 0 16px rgba(77, 208, 225, 0.2),
+                inset 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        input[type="text"].error {
+            border-color: var(--alert);
+            animation: inputShake 250ms ease;
+            box-shadow: 
+                0 0 0 2px var(--alert),
+                0 0 16px rgba(255, 91, 107, 0.3),
+                inset 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        input[type="text"].success {
+            border-color: var(--accent-2);
+            box-shadow: 
+                0 0 0 2px var(--accent-2),
+                0 0 24px rgba(182, 255, 122, 0.35),
+                inset 0 1px 3px rgba(0, 0, 0, 0.4);
+            animation: successPulse 600ms ease-out;
+        }
+        @keyframes inputShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-7px); }
+            80% { transform: translateX(7px); }
+        }
+        @keyframes successPulse {
+            0% { box-shadow: 0 0 0 2px var(--accent-2), 0 0 0 rgba(182, 255, 122, 0), inset 0 1px 3px rgba(0, 0, 0, 0.4); }
+            50% { box-shadow: 0 0 0 2px var(--accent-2), 0 0 32px rgba(182, 255, 122, 0.5), inset 0 1px 3px rgba(0, 0, 0, 0.4); }
+            100% { box-shadow: 0 0 0 2px var(--accent-2), 0 0 24px rgba(182, 255, 122, 0.35), inset 0 1px 3px rgba(0, 0, 0, 0.4); }
+        }
+        /* FUTURE-LAB THEME - Boutons */
+        button {
+            width: 100%;
+            min-height: 50px;
+            padding: 14px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: system-ui, sans-serif;
+            background: linear-gradient(180deg, #151e2a 0%, #0d1419 100%);
+            color: var(--ink-0);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            cursor: pointer;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            transition: all 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 
+                inset 0 1px 0 rgba(77, 208, 225, 0.1),
+                0 2px 8px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(77, 208, 225, 0.15), 
+                transparent
+            );
+            transition: left 500ms ease;
+        }
+        button:hover:not(:disabled)::before {
+            left: 100%;
+        }
+        button:hover:not(:disabled) {
+            background: linear-gradient(180deg, #1a2836 0%, #11171f 100%);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 0 0 2px var(--accent-1),
+                inset 0 1px 0 rgba(77, 208, 225, 0.15),
+                0 4px 16px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(77, 208, 225, 0.15);
+            border-color: var(--accent-1);
+        }
+        button:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 
+                inset 0 0 0 2px var(--accent-1),
+                inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        /* FUTURE-LAB THEME - Timer HUD */
+        .timer {
+            position: absolute;
+            top: 20px;
+            left: 32px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--ink-0);
+            background: linear-gradient(135deg, #0f1620 0%, #0a0e14 100%);
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            font-variant-numeric: tabular-nums;
+            font-family: ui-monospace, 'SF Mono', 'Consolas', monospace;
+            box-shadow: 
+                inset 0 1px 2px rgba(77, 208, 225, 0.1),
+                0 2px 12px rgba(0, 0, 0, 0.6);
+            letter-spacing: 0.08em;
+        }
+        .timer::before {
+            content: '';
+            margin-right: 8px;
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent-1);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--accent-1);
+            animation: timerBlink 1s ease-in-out infinite;
+        }
+        @keyframes timerBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .timer.warning {
+            color: var(--alert);
+            border-color: var(--alert);
+            animation: timerPulse 1s ease-in-out infinite;
+            box-shadow: 
+                inset 0 1px 2px rgba(255, 91, 107, 0.15),
+                0 2px 12px rgba(0, 0, 0, 0.6),
+                0 0 24px rgba(255, 91, 107, 0.3);
+        }
+        .timer.warning::before {
+            background: var(--alert);
+            box-shadow: 0 0 8px var(--alert);
+        }
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        /* FUTURE-LAB THEME - Tentatives HUD */
+        .attempts {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink-1);
+            background: rgba(77, 208, 225, 0.04);
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-variant: small-caps;
+            font-family: ui-monospace, monospace;
+        }
+        .attempts.warning {
+            color: var(--alert);
+            background: rgba(255, 91, 107, 0.08);
+            border-color: var(--alert);
+            box-shadow: 0 0 16px rgba(255, 91, 107, 0.15);
+        }
+        /* FUTURE-LAB THEME - Messages */
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            display: none;
+            border: 1px solid;
+            font-family: ui-monospace, 'SF Mono', 'Consolas', monospace;
+            letter-spacing: 0.04em;
+        }
+        .message.show {
+            display: block;
+            animation: messageSlide 220ms ease-out;
+        }
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .message.error {
+            background: rgba(255, 91, 107, 0.12);
+            color: #ff9aa5;
+            border-color: var(--alert);
+            box-shadow: 0 4px 16px rgba(255, 91, 107, 0.2);
+        }
+        .message.success {
+            background: rgba(182, 255, 122, 0.12);
+            color: #c8ffaa;
+            border-color: var(--accent-2);
+            box-shadow: 0 4px 16px rgba(182, 255, 122, 0.2);
+        }
+        .message.analyzing {
+            background: rgba(77, 208, 225, 0.12);
+            color: #8ee9f7;
+            border-color: var(--accent-1);
+            box-shadow: 0 4px 16px rgba(77, 208, 225, 0.2);
+        }
+        /* FUTURE-LAB THEME - Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--ink-1);
+            border-top-color: var(--accent-1);
+            border-radius: 50%;
+            animation: spinnerRotate 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+            opacity: 0.6;
+        }
+        @keyframes spinnerRotate {
+            to { transform: rotate(360deg); }
+        }
+        /* FUTURE-LAB THEME - Écran succès */
+        .final-screen {
+            text-align: center;
+            padding: 60px 24px;
+        }
+        .final-screen .icon {
+            font-size: 72px;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 4px 12px rgba(182, 255, 122, 0.4));
+        }
+        .final-screen h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .final-screen.success {
+            background: linear-gradient(135deg, 
+                rgba(182, 255, 122, 0.12) 0%, 
+                rgba(182, 255, 122, 0.06) 100%
+            );
+            border-radius: 12px;
+            padding: 60px 24px;
+            border: 1px solid var(--accent-2);
+            box-shadow: 
+                inset 0 1px 0 rgba(182, 255, 122, 0.2),
+                0 8px 32px rgba(182, 255, 122, 0.2);
+            animation: successEnter 500ms ease-out;
+        }
+        @keyframes successEnter {
+            0% { transform: scale(0.92); opacity: 0; }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .final-screen.success h2 {
+            color: var(--ink-0);
+            text-transform: uppercase;
+            font-variant: small-caps;
+        }
+        /* FUTURE-LAB THEME - Overlay échec */
+        .failure-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, 
+                rgba(255, 91, 107, 0.96) 0%, 
+                rgba(139, 32, 48, 0.98) 100%
+            );
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: overlayBreathe 2s ease-in-out infinite;
+            backdrop-filter: blur(6px);
+        }
+        .failure-overlay.active {
+            display: flex;
+        }
+        @keyframes overlayBreathe {
+            0%, 100% { opacity: 0.98; }
+            50% { opacity: 0.92; }
+        }
+        .failure-content {
+            text-align: center;
+            color: #ffffff;
+            animation: contentBlink 1.2s ease-in-out infinite;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+        }
+        .failure-content .icon {
+            font-size: 88px;
+            margin-bottom: 28px;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.9));
+        }
+        .failure-content h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+            text-transform: uppercase;
+            font-variant: small-caps;
+        }
+        @keyframes contentBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.75; }
+        }
+        /* FUTURE-LAB THEME - Responsive */
+        @media (max-width: 768px) {
+            .symbols-grid {
+                gap: 12px;
+            }
+            .symbol-field input {
+                font-size: 16px;
+            }
+            .content {
+                padding: 24px 20px;
+                min-height: 500px;
+            }
+            .timer {
+                position: static;
+                margin-bottom: 20px;
+                display: block;
+                text-align: center;
+                font-size: 18px;
+                width: fit-content;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .stamp {
+                font-size: 7px;
+                padding: 3px 8px;
+                top: 16px;
+                right: 20px;
+            }
+            .window-title h1 {
+                font-size: 10px;
+            }
+            .window-title p {
+                font-size: 8px;
+            }
+            .view-header h2 {
+                font-size: 14px;
+            }
+            .final-screen .icon {
+                font-size: 56px;
+            }
+            .failure-content .icon {
+                font-size: 64px;
+            }
+            .failure-content h2 {
+                font-size: 22px;
+            }
+        }
+        /* FUTURE-LAB THEME - Accessibilité */
+        *:focus-visible {
+            outline: 3px solid var(--accent-1);
+            outline-offset: 2px;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="macos-window">
+        <div class="titlebar">
+            <div class="traffic-lights">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="window-title">
+                <h1>Séquence de Synthèse de l'Antidote — Laboratoire HHL</h1>
+                <p>Heilanstalt Heidelberg — Sektion B</p>
+            </div>
+        </div>
+        <div class="toolbar">
+            <span class="toolbar-label">Protocole</span>
+            <div class="toolbar-sep"></div>
+            <span class="toolbar-label">Confédération</span>
+        </div>
+        <div class="content">
+            <div class="stamp">CONFIDENTIEL</div>
+            <div id="view-welcome" class="view active">
+                <div class="view-header">
+                    <h2>Authentification Requise</h2>
+                    <p>Bienvenue dans l'interface de la Confédération du Vieux Continent.<br>
+                    Veuillez saisir votre <strong>numéro de matricule</strong> pour accéder au protocole HHL.</p>
+                </div>
+                <div id="error-matricule" class="message error" role="alert" aria-live="assertive"></div>
+                <label for="input-matricule">Numéro de Matricule (9 chiffres)</label>
+                <input 
+                    type="text" 
+                    id="input-matricule" 
+                    maxlength="9"
+                    placeholder="0XXXXXXXX"
+                    autocomplete="off"
+                    inputmode="numeric"
+                    aria-label="Numéro de matricule">
+                <button onclick="validateMatricule()" type="button">Accéder</button>
+            </div>
+            <div id="view-game" class="view">
+                <div class="timer" id="timer" aria-live="polite" aria-atomic="true">3:00</div>
+                <div class="view-header">
+                    <h2>Protocole de Synthèse</h2>
+                    <p>Entrez la séquence exacte des trois symboles chimiques pour activer l'antidote.</p>
+                </div>
+                <div class="attempts" id="attempts-display" aria-live="polite">
+                    Tentatives restantes : <strong>2/2</strong>
+                </div>
+                <div class="symbols-grid">
+                    <div class="symbol-field">
+                        <label for="symbol1">Symbole 1</label>
+                        <input 
+                            type="text" 
+                            id="symbol1" 
+                            maxlength="3"
+                            placeholder="SYM"
+                            autocomplete="off"
+                            aria-label="Premier symbole">
+                    </div>
+                    <div class="symbol-field">
+                        <label for="symbol2">Symbole 2</label>
+                        <input 
+                            type="text" 
+                            id="symbol2" 
+                            maxlength="3"
+                            placeholder="SYM"
+                            autocomplete="off"
+                            aria-label="Deuxième symbole">
+                    </div>
+                    <div class="symbol-field">
+                        <label for="symbol3">Symbole 3</label>
+                        <input 
+                            type="text" 
+                            id="symbol3" 
+                            maxlength="3"
+                            placeholder="SYM"
+                            autocomplete="off"
+                            aria-label="Troisième symbole">
+                    </div>
+                </div>
+                <button onclick="submitSequence()" type="button" id="submit-btn">
+                    Activer l'Antidote
+                </button>
+                <div id="game-message" class="message" role="status" aria-live="polite" aria-atomic="true"></div>
+            </div>
+            <div id="view-success" class="view">
+                <div class="final-screen success">
+                    <div class="icon">✅</div>
+                    <h2>Antidote activé — Stabilité 100%</h2>
+                    <p style="margin-top: 16px; font-size: 14px; color: var(--accent-2);">
+                        Le protocole a été exécuté avec succès.<br>
+                        La synthèse est complète.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="failure-overlay" class="failure-overlay" role="alert" aria-live="assertive">
+        <div class="failure-content">
+            <div class="icon">[!]</div>
+            <h2>ÉCHEC — Vous avez échoué, le virus s'est propagé</h2>
+        </div>
+    </div>
+    <script>
+        const CORRECT_SEQUENCE = ["L", "Y", "S"];
+        const MAX_TRIES = 2;
+        const TIMER_SECONDS = 180;
+        const MESSAGES = {
+            analyzing: "Analyse en cours…",
+            wrongOnce: "[ERR] Composition incorrecte — réessayez.",
+            success: "[OK] Antidote activé — Stabilité 100%",
+            fail: "[CRITICAL] Vous avez échoué, le virus s'est propagé.",
+            invalidMatricule: "[ERR] Matricule invalide. Veuillez vérifier votre saisie."
+        };
+        const SOUND = {
+            masterVolume: 0.7,
+            beepSuccessHz: 880,
+            beepErrorHz: 220,
+            sirenSeconds: 2.5,
+            ambientHz: 60
+        };
+        const MATRICULES_VALIDES = [
+            "033190968", "033210743", "033513777", "033311586",
+            "033715699", "033614350", "033412234", "033092538",
+            "033867394", "033490366", "033410082"
+        ];
+        let triesLeft = MAX_TRIES;
+        let timeLeft = TIMER_SECONDS;
+        let timerInterval = null;
+        let audioContext = null;
+        let ambientOscillator = null;
+        function init() {
+            showView('view-welcome');
+            document.getElementById('input-matricule').focus();
+        }
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            const view = document.getElementById(viewId);
+            if (view) {
+                view.classList.add('active');
+            }
+        }
+        function validateMatricule() {
+            const input = document.getElementById('input-matricule');
+            const matricule = input.value.trim();
+            const errorDiv = document.getElementById('error-matricule');
+            const isValid = MATRICULES_VALIDES.includes(matricule);
+            if (!isValid) {
+                errorDiv.textContent = MESSAGES.invalidMatricule;
+                errorDiv.classList.add('show');
+                input.classList.add('error');
+                setTimeout(() => input.classList.remove('error'), 300);
+                playBeep('error');
+                return;
+            }
+            errorDiv.classList.remove('show');
+            showView('view-game');
+            startTimer();
+            initAudio();
+            document.getElementById('symbol1').focus();
+        }
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 30) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    triggerFailure();
+                }
+            }, 1000);
+        }
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+        function submitSequence() {
+            const symbol1 = document.getElementById('symbol1').value.trim().toUpperCase();
+            const symbol2 = document.getElementById('symbol2').value.trim().toUpperCase();
+            const symbol3 = document.getElementById('symbol3').value.trim().toUpperCase();
+            const userSequence = [symbol1, symbol2, symbol3];
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            showMessage(MESSAGES.analyzing, 'analyzing', true);
+            setTimeout(() => {
+                checkSequence(userSequence);
+                btn.disabled = false;
+            }, 1500);
+        }
+        function checkSequence(userSequence) {
+            const isCorrect = JSON.stringify(userSequence) === JSON.stringify(CORRECT_SEQUENCE);
+            if (isCorrect) {
+                triggerSuccess();
+            } else {
+                triesLeft--;
+                if (triesLeft > 0) {
+                    showMessage(MESSAGES.wrongOnce, 'error', false);
+                    updateAttemptsDisplay();
+                    flashInputsError();
+                    playBeep('error');
+                } else {
+                    triggerFailure();
+                }
+            }
+        }
+        function triggerSuccess() {
+            stopTimer();
+            stopAmbient();
+            disableAllInputs();
+            flashInputsSuccess();
+            playBeep('success');
+            setTimeout(() => {
+                showView('view-success');
+            }, 800);
+        }
+        function triggerFailure() {
+            stopTimer();
+            stopAmbient();
+            disableAllInputs();
+            document.getElementById('failure-overlay').classList.add('active');
+            playSiren();
+        }
+        function showMessage(text, type, showSpinner) {
+            const msgDiv = document.getElementById('game-message');
+            msgDiv.className = `message ${type} show`;
+            if (showSpinner) {
+                msgDiv.innerHTML = `<span class="spinner"></span>${text}`;
+            } else {
+                msgDiv.textContent = text;
+            }
+        }
+        function updateAttemptsDisplay() {
+            const display = document.getElementById('attempts-display');
+            display.innerHTML = `Tentatives restantes : <strong>${triesLeft}/${MAX_TRIES}</strong>`;
+            if (triesLeft === 1) {
+                display.classList.add('warning');
+            }
+        }
+        function flashInputsError() {
+            ['symbol1', 'symbol2', 'symbol3'].forEach(id => {
+                const input = document.getElementById(id);
+                input.classList.add('error');
+                setTimeout(() => input.classList.remove('error'), 300);
+            });
+        }
+        function flashInputsSuccess() {
+            ['symbol1', 'symbol2', 'symbol3'].forEach(id => {
+                document.getElementById(id).classList.add('success');
+            });
+        }
+        function disableAllInputs() {
+            ['symbol1', 'symbol2', 'symbol3'].forEach(id => {
+                document.getElementById(id).disabled = true;
+            });
+            document.getElementById('submit-btn').disabled = true;
+        }
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                startAmbient();
+            } catch (e) {
+                console.warn('Web Audio API non disponible');
+            }
+        }
+        function playBeep(type) {
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.value = type === 'success' ? SOUND.beepSuccessHz : SOUND.beepErrorHz;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(SOUND.masterVolume * 0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            osc.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + 0.15);
+        }
+        function playSiren() {
+            if (!audioContext) return;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            const lfo = audioContext.createOscillator();
+            const lfoGain = audioContext.createGain();
+            lfo.frequency.value = 4;
+            lfoGain.gain.value = 200;
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            osc.type = 'square';
+            osc.frequency.value = 440;
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            gain.gain.setValueAtTime(SOUND.masterVolume * 0.5, audioContext.currentTime);
+            osc.start(audioContext.currentTime);
+            lfo.start(audioContext.currentTime);
+            osc.stop(audioContext.currentTime + SOUND.sirenSeconds);
+            lfo.stop(audioContext.currentTime + SOUND.sirenSeconds);
+        }
+        function startAmbient() {
+            if (!audioContext) return;
+            ambientOscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            ambientOscillator.type = 'sine';
+            ambientOscillator.frequency.value = SOUND.ambientHz;
+            gain.gain.value = SOUND.masterVolume * 0.08;
+            ambientOscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            ambientOscillator.start();
+        }
+        function stopAmbient() {
+            if (ambientOscillator) {
+                ambientOscillator.stop();
+                ambientOscillator = null;
+            }
+        }
+        document.getElementById('input-matricule').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                validateMatricule();
+            }
+        });
+        ['symbol1', 'symbol2', 'symbol3'].forEach((id, index) => {
+            const input = document.getElementById(id);
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (index < 2) {
+                        document.getElementById(['symbol1', 'symbol2', 'symbol3'][index + 1]).focus();
+                    } else {
+                        submitSequence();
+                    }
+                }
+            });
+        });
+        init();
+    </script>
+</body>
+</html>
